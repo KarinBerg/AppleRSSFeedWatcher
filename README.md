@@ -27,6 +27,13 @@ xcodebuild -project src/AppleRSSFeedWatcher/AppleRSSFeedWatcher.xcodeproj \
            -scheme AppleRSSFeedWatcher build
 ```
 
+Run the tests:
+
+```sh
+xcodebuild -project src/AppleRSSFeedWatcher/AppleRSSFeedWatcher.xcodeproj \
+           -scheme AppleRSSFeedWatcher test
+```
+
 ## Releases
 
 Pushing a `v*` tag runs the [build-signed](.github/workflows/build-signed.yml) workflow, which builds, signs and notarizes the app and attaches a DMG to the GitHub release.
