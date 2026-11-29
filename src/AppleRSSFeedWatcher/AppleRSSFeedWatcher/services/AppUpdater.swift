@@ -36,6 +36,9 @@ final class AppUpdater: NSObject, SPUStandardUserDriverDelegate {
 	var updateCheckInterval: UpdateCheckInterval = .daily {
 		didSet {
 			let updater = updaterController.updater
+			// Skip when Sparkle already matches, e.g. when init loads the value from Sparkle.
+			guard UpdateCheckInterval(automaticChecks: updater.automaticallyChecksForUpdates,
+			                          interval: updater.updateCheckInterval) != updateCheckInterval else { return }
 			updater.automaticallyChecksForUpdates = updateCheckInterval != .off
 			if updateCheckInterval != .off {
 				updater.updateCheckInterval = updateCheckInterval.timeInterval
