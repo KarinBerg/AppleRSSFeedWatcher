@@ -94,7 +94,17 @@ final class AppUpdater: NSObject, SPUStandardUserDriverDelegate {
 			content: content,
 			trigger: nil
 		)
-		UNUserNotificationCenter.current().add(request)
+
+		Task {
+			let center = UNUserNotificationCenter.current()
+			let settings = await center.notificationSettings()
+			if settings.authorizationStatus == .authorized && settings.alertStyle != .none {
+				try? await center.add(request)
+			} else {
+				// The user would never see the notification, so bring Sparkle's update window into focus instead.
+				checkForUpdates()
+			}
+		}
 	}
 
 	func standardUserDriverDidReceiveUserAttention(forUpdate update: SUAppcastItem) {
