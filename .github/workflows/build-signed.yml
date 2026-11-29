@@ -222,7 +222,7 @@ jobs:
           SPARKLE_ED25519_PRIVATE_KEY: ${{ secrets.SPARKLE_ED25519_PRIVATE_KEY }}
         run: |
           set -euo pipefail
-          echo "$SPARKLE_ED25519_PRIVATE_KEY" | $RUNNER_TEMP/sparkle-tools/bin/generate_appcast --link https://github.com/KarinBerg/AppleRSSFeedWatcher --download-url-prefix https://github.com/KarinBerg/AppleRSSFeedWatcher/releases/latest/download/ --ed-key-file - ${{ runner.temp }}/export/dmg/
+          echo "$SPARKLE_ED25519_PRIVATE_KEY" | $RUNNER_TEMP/sparkle-tools/bin/generate_appcast --link https://github.com/KarinBerg/AppleRSSFeedWatcher --download-url-prefix "https://github.com/KarinBerg/AppleRSSFeedWatcher/releases/download/${GITHUB_REF_NAME}/" --ed-key-file - ${{ runner.temp }}/export/dmg/
 
       - name: Upload DMG artifact
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a #v7.0.1
