@@ -121,9 +121,8 @@ final class FeedProvider: NSObject, ObservableObject, UNUserNotificationCenterDe
 	}
 
 	private func checkForNewItemsAndSendNotifications(_ newFeedItems: [FeedItem]) async {
-		let notifiedIds = Set(
-			UserDefaults.standard.stringArray(forKey: SettingsKey.notifiedItemIds) ?? []
-		)
+		let storedIds = UserDefaults.standard.stringArray(forKey: SettingsKey.notifiedItemIds) ?? []
+		let notifiedIds = Set(storedIds)
 		let addedItems = newFeedItems.filter { !notifiedIds.contains($0.id) }
 
 		guard !addedItems.isEmpty else { return }
@@ -133,8 +132,14 @@ final class FeedProvider: NSObject, ObservableObject, UNUserNotificationCenterDe
 		}
 
 		// Persist all known IDs, capped to the current new feed size (+200) to avoid unbounded growth
-		let updatedIds = Array(notifiedIds.union(newFeedItems.map(\.id)).suffix(newFeedItems.count + 200))
+		let updatedIds = Self.mergedNotifiedIds(stored: storedIds, current: newFeedItems.map(\.id))
 		UserDefaults.standard.set(updatedIds, forKey: SettingsKey.notifiedItemIds)
+	}
+
+	/// Keeps order (oldest first) so the cap drops only the oldest IDs that are no longer in the feed.
+	static func mergedNotifiedIds(stored: [String], current: [String]) -> [String] {
+		let currentSet = Set(current)
+		return Array((stored.filter { !currentSet.contains($0) } + current).suffix(current.count + 200))
 	}
 
 	private func sendNotification(for item: FeedItem) async {
